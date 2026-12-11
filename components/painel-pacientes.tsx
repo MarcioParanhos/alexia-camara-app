@@ -103,63 +103,79 @@ export function PainelPacientes({ pacientes }: { pacientes: PacienteResumo[] }) 
           {filtrados.map((p) => {
             const cor = corStatus(p.adesao);
             const progresso = p.adesao ?? 0;
+            const atencao = p.adesao !== null && p.adesao < 80;
             return (
               <Link
                 key={p.id}
                 href={`/dashboard/pacientes/${p.id}`}
-                className="group relative text-left rounded-xl p-5 transition-all hover:-translate-y-0.5 bg-white border block box-shadow-card w-full min-w-0 overflow-hidden"
-                style={{ borderColor: "var(--primary-soft-2)" }}
+                className="group relative text-left rounded-2xl transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_16px_36px_-16px_rgba(34,41,31,0.28)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 bg-white border block w-full min-w-0 overflow-hidden"
+                style={{ borderColor: "var(--primary-soft-2)", ["--tw-ring-color" as string]: "var(--primary-mid)" }}
               >
-                <div className="flex items-start flex-wrap gap-y-2 gap-x-3.5 mb-4">
-                  {/* anel de progresso ao redor do avatar — a trilha, em miniatura */}
-                  <div
-                    className="relative shrink-0 rounded-full p-[3px]"
-                    style={{
-                      background:
-                        p.adesao === null
-                          ? "var(--primary-soft-2)"
-                          : `conic-gradient(${cor} ${progresso * 3.6}deg, var(--surface-alt) ${progresso * 3.6}deg)`,
-                    }}
-                  >
-                    <div className="rounded-full bg-white p-[2px]">
-                      <Avatar nome={p.name} />
+                {/* faixa superior na cor do status, seguindo a paleta do usuário */}
+                <span aria-hidden className="block h-1 w-full" style={{ background: `linear-gradient(90deg, ${cor}, var(--primary-soft))` }} />
+                <span aria-hidden className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full opacity-[0.55] transition-opacity group-hover:opacity-90" style={{ background: "radial-gradient(circle, var(--primary-soft) 0%, transparent 68%)" }} />
+
+                <div className="relative p-5">
+                  <div className="flex items-start gap-3.5">
+                    <div
+                      className="relative shrink-0 rounded-full p-[3px]"
+                      style={{
+                        background:
+                          p.adesao === null
+                            ? "var(--primary-soft-2)"
+                            : `conic-gradient(${cor} ${progresso * 3.6}deg, var(--surface-alt) ${progresso * 3.6}deg)`,
+                      }}
+                    >
+                      <div className="rounded-full bg-white p-[2px]">
+                        <Avatar nome={p.name} size={48} />
+                      </div>
+                    </div>
+
+                    <div className="min-w-0 flex-1 pt-0.5">
+                      <p className="text-base leading-snug font-display font-semibold text-ink break-words">{p.name}</p>
+                      <span className="mt-1.5 inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium" style={{ background: "var(--surface)", color: "var(--ink-soft)" }}>
+                        {p.idade !== null ? `${p.idade} anos` : "Idade não informada"}
+                      </span>
+                    </div>
+
+                    {atencao && (
+                      <span className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wide px-2.5 py-1 rounded-full shrink-0 bg-attention-soft text-attention ring-1 ring-inset ring-attention/25">
+                        <span className="relative flex h-1.5 w-1.5">
+                          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-attention opacity-60" />
+                          <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-attention" />
+                        </span>
+                        Atenção
+                      </span>
+                    )}
+                  </div>
+
+                  <p className="mt-4 text-[13px] leading-relaxed line-clamp-2 text-inkSoft break-words min-h-[2.6em]">
+                    {p.diagnosis || "Diagnóstico não informado"}
+                  </p>
+
+                  <div className="mt-4 rounded-xl px-3.5 py-3" style={{ background: "color-mix(in srgb, var(--surface) 55%, white)" }}>
+                    <div className="flex items-end justify-between gap-3">
+                      <span className="text-[11px] font-medium uppercase tracking-wide text-inkFaint">Adesão ao plano</span>
+                      {p.adesao !== null ? (
+                        <span className="text-xl leading-none font-display font-bold tabular-nums" style={{ color: cor }}>{p.adesao}%</span>
+                      ) : (
+                        <span className="text-xs font-medium text-inkFaint">Sem dados</span>
+                      )}
+                    </div>
+                    <div className="mt-2.5 h-2 overflow-hidden rounded-full" style={{ background: "var(--surface-alt)" }} role="progressbar" aria-valuenow={p.adesao ?? undefined} aria-valuemin={0} aria-valuemax={100} aria-label="Adesão ao plano">
+                      <div className="h-full rounded-full transition-all duration-500" style={{ width: `${progresso}%`, background: `linear-gradient(90deg, ${cor}, var(--primary))` }} />
                     </div>
                   </div>
 
-                  <div className="min-w-0 flex-1 pt-0.5 basis-[140px]">
-                    <p className="text-[15px] truncate font-display font-semibold text-ink">{p.name}</p>
-                    <p className="text-xs mt-0.5 text-inkFaint">
-                      {p.idade !== null ? `${p.idade} anos` : "Idade não informada"}
-                    </p>
-                  </div>
-
-                  {p.adesao !== null && p.adesao < 80 && (
-                    <span className="flex items-center gap-1 text-[10px] px-2 py-1 rounded-full shrink-0 bg-attention-soft text-attention ml-auto">
-                      <span className="w-1 h-1 rounded-full bg-attention shrink-0" /> Atenção
+                  <div className="mt-4 flex items-center justify-between gap-3">
+                    <span className="flex items-center gap-1.5 text-[11px] text-inkFaint min-w-0">
+                      <Calendar size={12} className="shrink-0" />
+                      <span className="truncate">{p.ultima ? `Último registro em ${formatarData(p.ultima)}` : "Sem registros"}</span>
                     </span>
-                  )}
-                </div>
-
-                <p className="text-[13px] leading-relaxed mb-4 line-clamp-2 text-inkSoft break-words">
-                  {p.diagnosis || "Diagnóstico não informado"}
-                </p>
-
-                <div className="flex items-center justify-between gap-3 pt-3 border-t border-line">
-                  <span className="flex items-center gap-1.5 text-[11px] shrink-0 text-inkFaint">
-                    <Calendar size={11} />
-                    {p.ultima ? formatarData(p.ultima) : "Sem registros"}
-                  </span>
-
-                  <div className="flex items-center gap-2 shrink-0">
-                    {p.adesao !== null && (
-                      <span className="text-xs font-mono tabular-nums" style={{ color: cor }}>
-                        {p.adesao}%
-                      </span>
-                    )}
-                    <ArrowRight
-                      size={13}
-                      className="text-inkFaint transition-transform group-hover:translate-x-0.5 group-hover:text-ink"
-                    />
+                    <span className="flex shrink-0 items-center gap-1 text-xs font-semibold transition-colors" style={{ color: "var(--primary-mid)" }}>
+                      Abrir prontuário
+                      <ArrowRight size={13} className="transition-transform group-hover:translate-x-0.5" />
+                    </span>
                   </div>
                 </div>
               </Link>
