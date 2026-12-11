@@ -32,6 +32,11 @@ export async function PATCH(req: Request) {
   if (body?.mode !== undefined && !THEME_MODES.includes(body.mode)) {
     return NextResponse.json({ error: "Modo inválido." }, { status: 400 });
   }
+  // botão do navbar: troca só o modo, sem mexer na paleta salva
+  if (paletteId === undefined && mode) {
+    await prisma.user.update({ where: { id: session.user.id }, data: { themeMode: mode } });
+    return NextResponse.json({ ok: true, mode });
+  }
   if (typeof paletteId !== "string" || ![...PALETTE_IDS, "personalizada"].includes(paletteId)) {
     return NextResponse.json({ error: "Paleta inválida." }, { status: 400 });
   }

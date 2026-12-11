@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { Check, Palette, Sun, Moon, MonitorSmartphone } from "lucide-react";
 import {
   PALETTES, applyTheme, varsForMode, resolveDark, parseThemeMode, parseCustomColors, DEFAULT_CUSTOM_COLORS,
-  THEME_STORAGE_KEY, type CustomColors, type ThemeMode,
+  THEME_EVENT, THEME_STORAGE_KEY, type CustomColors, type SavedTheme, type ThemeMode,
 } from "@/lib/palettes";
 
 function MiniPrevia({ vars }: { vars: Record<string, string> }) {
@@ -71,6 +71,13 @@ export function SeletorPaleta() {
         }
       })
       .catch(() => {});
+    // botão do navbar trocou o modo: reflete aqui na hora
+    const onTema = (e: Event) => {
+      const t = (e as CustomEvent<SavedTheme>).detail;
+      setModo(t.mode); setModoAplicado(t.mode);
+    };
+    window.addEventListener(THEME_EVENT, onTema);
+    return () => window.removeEventListener(THEME_EVENT, onTema);
   }, []);
 
   const mudou =

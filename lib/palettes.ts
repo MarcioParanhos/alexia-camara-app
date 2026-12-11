@@ -213,6 +213,24 @@ export function varsFor(paletteId: string, customColor?: string | null, customCo
 }
 
 export const THEME_STORAGE_KEY = "alexia-tema";
+// Avisado a cada applyTheme para navbar, Aparência e provider ficarem
+// sincronizados quando o modo muda em qualquer lugar do sistema.
+export const THEME_EVENT = "alexia-tema-mudou";
+export type SavedTheme = { paletteId: string; customColor: string | null; customColors: CustomColors | null; mode: ThemeMode };
+export function readSavedTheme(): SavedTheme | null {
+  try {
+    const raw = localStorage.getItem(THEME_STORAGE_KEY);
+    if (!raw) return null;
+    const saved = JSON.parse(raw);
+    if (!saved?.paletteId) return null;
+    return {
+      paletteId: saved.paletteId,
+      customColor: saved.customColor ?? null,
+      customColors: saved.customColors ?? null,
+      mode: parseThemeMode(saved.mode),
+    };
+  } catch { return null; }
+}
 
 // --- modo noturno: claro, escuro ou automático pelo aparelho ---
 export type ThemeMode = "claro" | "escuro" | "automatico";
@@ -286,6 +304,9 @@ export function applyTheme(paletteId: string, customColor?: string | null, custo
   try {
     localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify({ paletteId, customColor: customColor ?? null, customColors: customColors ?? null, mode }));
   } catch {}
+  window.dispatchEvent(new CustomEvent<SavedTheme>(THEME_EVENT, {
+    detail: { paletteId, customColor: customColor ?? null, customColors: customColors ?? null, mode },
+  }));
 }
 
 export function applyPalette(paletteId: string, customColor?: string | null, customColors?: CustomColors | null, mode?: ThemeMode) {

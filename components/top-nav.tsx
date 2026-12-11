@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
 import { LogOut, ChevronDown, UserCog, Sprout, Menu, X, DoorOpen, Palette } from "lucide-react";
 import { SeletorPaleta } from "@/components/seletor-paleta";
+import { BotaoModo } from "@/components/botao-modo";
 import { useState, useRef, useEffect, useLayoutEffect, useCallback } from "react";
 
 export function TopNav({
@@ -167,6 +168,7 @@ export function TopNav({
 
         {/* menu de usuário — só desktop */}
         <div className="hidden md:flex items-center gap-2 shrink-0" ref={menuRef}>
+          <span onClickCapture={() => setOpen(false)}><BotaoModo /></span>
           <div className="relative">
             <button
               onClick={() => setOpen((v) => !v)}
@@ -223,8 +225,9 @@ export function TopNav({
           </div>
         </div>
 
-        {/* botão hambúrguer — só mobile */}
-        <div className="md:hidden">
+        {/* modo + botão hambúrguer — só mobile */}
+        <div className="md:hidden flex items-center gap-2 shrink-0">
+          <span onClickCapture={() => setMenuMobileOpen(false)}><BotaoModo /></span>
           <button
             onClick={() => setMenuMobileOpen((v) => !v)}
             className="w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition-colors hover:bg-surface"
