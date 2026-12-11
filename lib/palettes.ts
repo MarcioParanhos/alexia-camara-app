@@ -214,13 +214,85 @@ export function varsFor(paletteId: string, customColor?: string | null, customCo
 
 export const THEME_STORAGE_KEY = "alexia-tema";
 
-export function applyPalette(paletteId: string, customColor?: string | null, customColors?: CustomColors | null) {
+// --- modo noturno: claro, escuro ou automático pelo aparelho ---
+export type ThemeMode = "claro" | "escuro" | "automatico";
+export const THEME_MODES: ThemeMode[] = ["claro", "escuro", "automatico"];
+export function parseThemeMode(raw: unknown): ThemeMode {
+  return raw === "escuro" || raw === "automatico" ? raw : "claro";
+}
+export function resolveDark(mode: ThemeMode): boolean {
+  if (mode === "escuro") return true;
+  if (mode === "claro") return false;
+  return typeof window !== "undefined" && window.matchMedia("(prefers-color-scheme: dark)").matches;
+}
+
+function hueSatOf(color: string): [number, number] {
+  const m = color.match(/hsl\((\d+(?:\.\d+)?)[ ,]+(\d+(?:\.\d+)?)%/);
+  if (m) return [parseFloat(m[1]), parseFloat(m[2])];
+  if (/^#[0-9A-Fa-f]{6}$/.test(color)) { const [h, sat] = hexToHsl(color); return [h, sat]; }
+  return [120, 30];
+}
+
+// Versão escura da paleta: mantém os matizes escolhidos e escurece
+// fundos/superfícies, clareando textos e destaques para manter contraste.
+export function darkVarsFor(paletteId: string, customColor?: string | null, customColors?: CustomColors | string | null): PaletteVars {
+  const light = varsFor(paletteId, customColor, customColors);
+  const [h, s] = hueSatOf(light["--primary-mid"]);
+  const [ah, as] = hueSatOf(light["--accent-mid"]);
+  const [bh, bs] = hueSatOf(light["--bg"]);
+  const sat = Math.min(Math.max(s, 22), 62);
+  const accentSat = Math.min(Math.max(as, 30), 80);
+  const bgSat = Math.min(Math.max(bs, 8), 32);
+  return {
+    "--bg": hsl(bh, bgSat, 9),
+    "--surface": hsl(bh, bgSat, 14),
+    "--surface-alt": hsl(bh, bgSat, 18),
+    "--card": hsl(bh, bgSat, 15),
+    "--ink": hsl(h, Math.min(sat, 24), 93),
+    "--ink-soft": hsl(h, Math.min(sat, 18), 79),
+    "--ink-faint": hsl(h, Math.min(sat, 15), 63),
+    "--primary": hsl(h, sat, 60),
+    "--primary-mid": hsl(h, sat, 66),
+    "--primary-dark": hsl(h, sat, 80),
+    "--primary-soft": hsl(h, sat * 0.5, 23),
+    "--primary-soft-2": hsl(h, sat * 0.42, 20),
+    "--accent": hsl(ah, accentSat * 0.55, 20),
+    "--accent-mid": hsl(ah, accentSat, 68),
+    "--accent-dark": hsl(ah, accentSat, 80),
+    "--accent-light": hsl(ah, accentSat, 64),
+    "--accent-soft": hsl(h, sat, 60),
+    "--accent-soft-2": hsl(ah, accentSat * 0.5, 24),
+    "--accent-soft-3": hsl(ah, accentSat * 0.45, 21),
+    "--line": hsl(bh, bgSat, 27),
+    "--attention": "#F0957F",
+    "--attention-soft": "#472A24",
+  };
+}
+
+export function varsForMode(paletteId: string, customColor: string | null | undefined, customColors: CustomColors | string | null | undefined, dark: boolean): PaletteVars {
+  return dark ? darkVarsFor(paletteId, customColor, customColors) : varsFor(paletteId, customColor, customColors);
+}
+
+export function applyTheme(paletteId: string, customColor?: string | null, customColors?: CustomColors | null, mode: ThemeMode = "claro") {
   if (typeof document === "undefined") return;
-  const vars = varsFor(paletteId, customColor, customColors);
+  const dark = resolveDark(mode);
+  const vars = varsForMode(paletteId, customColor, customColors, dark);
   const root = document.documentElement;
   for (const [k, v] of Object.entries(vars)) root.style.setProperty(k, v);
   root.dataset.palette = paletteId;
+  root.dataset.mode = dark ? "escuro" : "claro";
+  root.dataset.themeMode = mode;
+  root.style.colorScheme = dark ? "dark" : "light";
   try {
-    localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify({ paletteId, customColor: customColor ?? null, customColors: customColors ?? null }));
+    localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify({ paletteId, customColor: customColor ?? null, customColors: customColors ?? null, mode }));
   } catch {}
+}
+
+export function applyPalette(paletteId: string, customColor?: string | null, customColors?: CustomColors | null, mode?: ThemeMode) {
+  let saved: ThemeMode = "claro";
+  try {
+    const raw = localStorage.getItem(THEME_STORAGE_KEY);
+    if (raw) saved = parseThemeMode(JSON.parse(raw)?.mode);
+  } catch {}
+  applyTheme(paletteId, customColor, customColors, mode ?? saved);
 }

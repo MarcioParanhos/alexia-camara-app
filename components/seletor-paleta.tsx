@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Check, Palette } from "lucide-react";
+import { Check, Palette, Sun, Moon, MonitorSmartphone } from "lucide-react";
 import {
-  PALETTES, applyPalette, varsFor, parseCustomColors, DEFAULT_CUSTOM_COLORS,
-  THEME_STORAGE_KEY, type CustomColors,
+  PALETTES, applyTheme, varsForMode, resolveDark, parseThemeMode, parseCustomColors, DEFAULT_CUSTOM_COLORS,
+  THEME_STORAGE_KEY, type CustomColors, type ThemeMode,
 } from "@/lib/palettes";
 
 function MiniPrevia({ vars }: { vars: Record<string, string> }) {
@@ -14,7 +14,7 @@ function MiniPrevia({ vars }: { vars: Record<string, string> }) {
         <span className="w-4 h-4 rounded-full shrink-0" style={{ background: vars["--primary-soft"] }} />
         <span className="h-1.5 rounded-full flex-1 min-w-0" style={{ background: vars["--ink"], opacity: 0.75 }} />
       </div>
-      <div className="rounded-md bg-white p-2 mb-2" style={{ border: `1px solid ${vars["--line"]}` }}>
+      <div className="rounded-md p-2 mb-2" style={{ background: vars["--card"] ?? "#fff", border: `1px solid ${vars["--line"]}` }}>
         <span className="block h-1.5 rounded-full w-3/4 mb-1.5" style={{ background: vars["--ink-soft"], opacity: 0.6 }} />
         <span className="block h-1.5 rounded-full w-1/2" style={{ background: vars["--ink-faint"], opacity: 0.6 }} />
       </div>
@@ -44,12 +44,15 @@ export function SeletorPaleta() {
   const [salvando, setSalvando] = useState(false);
   const [salvo, setSalvo] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
+  const [modoAplicado, setModoAplicado] = useState<ThemeMode>("claro");
+  const [modo, setModo] = useState<ThemeMode>("claro");
 
   useEffect(() => {
     try {
       const raw = localStorage.getItem(THEME_STORAGE_KEY);
       if (raw) {
-        const { paletteId, customColor, customColors } = JSON.parse(raw);
+        const { paletteId, customColor, customColors, mode } = JSON.parse(raw);
+        setModoAplicado(parseThemeMode(mode)); setModo(parseThemeMode(mode));
         if (paletteId) {
           const parsed = parseCustomColors(customColors, customColor);
           setAplicada(paletteId); setEscolhida(paletteId);
@@ -63,6 +66,7 @@ export function SeletorPaleta() {
         if (data?.paletteId) {
           const parsed = parseCustomColors(data.customColors, data.customColor);
           setAplicada(data.paletteId); setEscolhida(data.paletteId);
+          setModoAplicado(parseThemeMode(data.mode)); setModo(parseThemeMode(data.mode));
           setCoresAplicadas(parsed); setCores(parsed);
         }
       })
@@ -70,6 +74,7 @@ export function SeletorPaleta() {
   }, []);
 
   const mudou =
+    modo !== modoAplicado ||
     escolhida !== aplicada ||
     (escolhida === "personalizada" && JSON.stringify(cores) !== JSON.stringify(coresAplicadas));
 
@@ -83,11 +88,12 @@ export function SeletorPaleta() {
           paletteId: escolhida,
           customColor: escolhida === "personalizada" ? cores.primary : null,
           customColors: escolhida === "personalizada" ? cores : null,
+          mode: modo,
         }),
       });
       if (!resp.ok) throw new Error("Não foi possível salvar a paleta.");
-      applyPalette(escolhida, cores.primary, cores);
-      setAplicada(escolhida);
+      applyTheme(escolhida, cores.primary, cores, modo);
+      setAplicada(escolhida); setModoAplicado(modo);
       setCoresAplicadas(cores);
       setSalvo(true);
       setTimeout(() => setSalvo(false), 1800);
@@ -98,31 +104,55 @@ export function SeletorPaleta() {
     }
   }
 
-  const varsPersonalizada = varsFor("personalizada", cores.primary, cores);
+  const escuro = resolveDark(modo);
+  const varsPersonalizada = varsForMode("personalizada", cores.primary, cores, escuro);
 
   const cardStyle = (ativa: boolean, vars: Record<string, string>) => ({
     border: `2px solid ${ativa ? vars["--primary-mid"] : "var(--line)"}`,
     boxShadow: ativa ? `0 0 0 3px ${vars["--primary-soft"]}` : "none",
   });
 
+  const MODOS: { id: ThemeMode; rotulo: string; ajuda: string; Icone: typeof Sun }[] = [
+    { id: "claro", rotulo: "Claro", ajuda: "Sempre claro", Icone: Sun },
+    { id: "escuro", rotulo: "Noturno", ajuda: "Sempre escuro", Icone: Moon },
+    { id: "automatico", rotulo: "Automático", ajuda: "Segue o aparelho", Icone: MonitorSmartphone },
+  ];
+
   return (
     <div>
+      <p className="text-sm font-semibold text-ink mb-1">Modo do sistema</p>
+      <p className="text-xs text-inkFaint mb-3">O modo noturno combina com a paleta escolhida.</p>
+      <div className="grid grid-cols-3 gap-2.5 sm:gap-3 mb-5" role="radiogroup" aria-label="Modo do sistema">
+        {MODOS.map(({ id, rotulo, ajuda, Icone }) => {
+          const ativo = modo === id;
+          return (
+            <button key={id} type="button" role="radio" aria-checked={ativo} onClick={() => setModo(id)}
+              className="rounded-xl bg-white p-3 text-left min-w-0 transition-shadow"
+              style={{ border: `2px solid ${ativo ? "var(--primary-mid)" : "var(--line)"}`, boxShadow: ativo ? "0 0 0 3px var(--primary-soft)" : "none" }}>
+              <Icone size={18} className="text-inkSoft mb-1.5" />
+              <span className="block text-[13px] font-semibold text-ink leading-tight whitespace-nowrap">{rotulo}</span>
+              <span className="block text-[11px] text-inkFaint leading-snug mt-0.5">{ajuda}</span>
+            </button>
+          );
+        })}
+      </div>
       <div className="grid grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3 mb-5">
         {PALETTES.map((p) => {
           const ativa = escolhida === p.id;
+          const pvars = varsForMode(p.id, null, null, escuro);
           return (
             <button
               key={p.id}
               type="button"
               onClick={() => setEscolhida(p.id)}
               className="text-left rounded-xl p-2 sm:p-2.5 bg-white transition-shadow min-w-0 overflow-hidden"
-              style={cardStyle(ativa, p.vars)}
+              style={cardStyle(ativa, pvars)}
               aria-pressed={ativa}
             >
-              <MiniPrevia vars={p.vars} />
+              <MiniPrevia vars={pvars} />
               <span className="flex items-center gap-1.5 mt-2 px-0.5 min-w-0">
                 <span className="flex -space-x-1 shrink-0">
-                  {[p.vars["--primary"], p.vars["--primary-mid"], p.vars["--accent-light"]].map((c) => (
+                  {[pvars["--primary"], pvars["--primary-mid"], pvars["--accent-light"]].map((c) => (
                     <span key={c} className="w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full border border-white" style={{ background: c }} />
                   ))}
                 </span>
@@ -192,7 +222,7 @@ export function SeletorPaleta() {
                 Destaque
               </span>
             </div>
-            <div className="rounded-lg bg-white p-3 mb-3" style={{ border: `1px solid ${varsPersonalizada["--line"]}` }}>
+            <div className="rounded-lg p-3 mb-3" style={{ background: varsPersonalizada["--card"] ?? "#fff", border: `1px solid ${varsPersonalizada["--line"]}` }}>
               <p className="text-[13px] font-semibold leading-tight" style={{ color: varsPersonalizada["--ink"] }}>Card do sistema</p>
               <p className="text-xs leading-snug mt-0.5" style={{ color: varsPersonalizada["--ink-soft"] }}>Texto de apoio na sua paleta.</p>
             </div>
@@ -208,7 +238,7 @@ export function SeletorPaleta() {
       <div className="flex items-center justify-end gap-3">
         {salvo && (
           <span className="flex items-center gap-1.5 text-xs text-primary">
-            <Check size={13} /> Paleta aplicada
+            <Check size={13} /> Aparência aplicada
           </span>
         )}
         <button
@@ -217,7 +247,7 @@ export function SeletorPaleta() {
           disabled={salvando || !mudou}
           className="rounded-lg px-5 py-2.5 text-sm font-medium text-white bg-primary disabled:opacity-50 whitespace-nowrap"
         >
-          {salvando ? "Aplicando..." : mudou ? "Aplicar paleta" : "Paleta atual"}
+          {salvando ? "Aplicando..." : mudou ? "Aplicar aparência" : "Aparência atual"}
         </button>
       </div>
       <p className="text-xs text-inkFaint mt-3">

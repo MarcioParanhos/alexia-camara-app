@@ -33,6 +33,7 @@ model User {
   themePalette String   @default("verde") // paleta de cores do sistema
   themeColor   String?  // cor principal quando themePalette = personalizada
   themeCustomColors String? // JSON {primary, accent, background} da paleta personalizada
+  themeMode    String   @default("claro") // claro | escuro | automatico
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 

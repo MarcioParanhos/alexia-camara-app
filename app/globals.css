@@ -13,6 +13,8 @@
   --accent-light: #D9A441; --accent-soft: #8EA66B;
   --accent-soft-2: #F1E2C2; --accent-soft-3: #F6E7C6;
   --line: #DDD5C4;
+  --card: #FFFFFF;
+  --attention: #A94A3D; --attention-soft: #F3DAD5;
 }
 
 body {
@@ -31,4 +33,18 @@ body {
 
 html, body {
   overflow-x: clip;
+}
+/* Modo noturno: superfícies brancas e campos acompanham a paleta escura.
+   Relatórios em PDF são gerados à parte e continuam claros para imprimir. */
+html[data-mode="escuro"] .bg-white { background-color: var(--card); }
+html[data-mode="escuro"] input:not([type="color"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+html[data-mode="escuro"] select,
+html[data-mode="escuro"] textarea {
+  background-color: var(--surface);
+  color: var(--ink);
+}
+html[data-mode="escuro"] input::placeholder,
+html[data-mode="escuro"] textarea::placeholder { color: var(--ink-faint); }
+html[data-mode="escuro"] .box-shadow-card {
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35), 0 1px 2px rgba(0, 0, 0, 0.3);
 }

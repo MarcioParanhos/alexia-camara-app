@@ -23,8 +23,8 @@ export default {
           soft: "var(--accent-soft)",
         },
         attention: {
-          DEFAULT: "#A94A3D",
-          soft: "#F3DAD5",
+          DEFAULT: "var(--attention)",
+          soft: "var(--attention-soft)",
         },
         line: "var(--line)",
       },
