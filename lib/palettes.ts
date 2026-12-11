@@ -153,22 +153,74 @@ export function paletteFromColor(hex: string): PaletteVars {
   };
 }
 
-export function varsFor(paletteId: string, customColor?: string | null): PaletteVars {
-  if (paletteId === "personalizada" && customColor && /^#[0-9A-Fa-f]{6}$/.test(customColor)) {
-    return paletteFromColor(customColor);
+export type CustomColors = { primary: string; accent: string; background: string };
+
+export const DEFAULT_CUSTOM_COLORS: CustomColors = {
+  primary: "#7C5CBF", accent: "#D9A441", background: "#F9F7FC",
+};
+
+const HEX = /^#[0-9A-Fa-f]{6}$/;
+
+export function parseCustomColors(raw: unknown, fallbackPrimary?: string | null): CustomColors {
+  let obj: any = raw;
+  if (typeof raw === "string") { try { obj = JSON.parse(raw); } catch { obj = null; } }
+  const pick = (v: unknown, fb: string) => (typeof v === "string" && HEX.test(v) ? v : fb);
+  return {
+    primary: pick(obj?.primary, fallbackPrimary && HEX.test(fallbackPrimary) ? fallbackPrimary : DEFAULT_CUSTOM_COLORS.primary),
+    accent: pick(obj?.accent, DEFAULT_CUSTOM_COLORS.accent),
+    background: pick(obj?.background, DEFAULT_CUSTOM_COLORS.background),
+  };
+}
+
+// Paleta criada pelo usuário: cor principal, cor de destaque e cor de fundo.
+// Os tons derivados mantêm contraste e legibilidade.
+export function paletteFromColors(colors: CustomColors): PaletteVars {
+  const [h, s] = hexToHsl(colors.primary);
+  const [ah, as] = hexToHsl(colors.accent);
+  const [bh, bs, bl] = hexToHsl(colors.background);
+  const sat = Math.min(Math.max(s, 22), 62);
+  const accentSat = Math.min(Math.max(as, 30), 80);
+  const bgSat = Math.min(bs, 45);
+  const bgLight = Math.min(Math.max(bl, 90), 98);
+  return {
+    "--bg": hsl(bh, bgSat, bgLight),
+    "--surface": hsl(bh, bgSat, bgLight - 5),
+    "--surface-alt": hsl(bh, bgSat, bgLight - 9),
+    "--ink": hsl(h, Math.min(sat, 34), 15),
+    "--ink-soft": hsl(h, Math.min(sat, 26), 38),
+    "--ink-faint": hsl(h, Math.min(sat, 20), 56),
+    "--primary": hsl(h, sat, 58),
+    "--primary-mid": hsl(h, sat, 36),
+    "--primary-dark": hsl(h, sat, 24),
+    "--primary-soft": hsl(h, sat * 0.55, 88),
+    "--primary-soft-2": hsl(h, sat * 0.4, 90),
+    "--accent": hsl(ah, accentSat, 90),
+    "--accent-mid": hsl(ah, accentSat, 44),
+    "--accent-dark": hsl(ah, accentSat, 35),
+    "--accent-light": hsl(ah, accentSat, 55),
+    "--accent-soft": hsl(h, sat, 58),
+    "--accent-soft-2": hsl(ah, accentSat, 86),
+    "--accent-soft-3": hsl(ah, accentSat, 90),
+    "--line": hsl(bh, bgSat, bgLight - 15),
+  };
+}
+
+export function varsFor(paletteId: string, customColor?: string | null, customColors?: CustomColors | string | null): PaletteVars {
+  if (paletteId === "personalizada") {
+    return paletteFromColors(parseCustomColors(customColors, customColor));
   }
   return (PALETTES.find((p) => p.id === paletteId) ?? PALETTES[0]).vars;
 }
 
 export const THEME_STORAGE_KEY = "alexia-tema";
 
-export function applyPalette(paletteId: string, customColor?: string | null) {
+export function applyPalette(paletteId: string, customColor?: string | null, customColors?: CustomColors | null) {
   if (typeof document === "undefined") return;
-  const vars = varsFor(paletteId, customColor);
+  const vars = varsFor(paletteId, customColor, customColors);
   const root = document.documentElement;
   for (const [k, v] of Object.entries(vars)) root.style.setProperty(k, v);
   root.dataset.palette = paletteId;
   try {
-    localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify({ paletteId, customColor: customColor ?? null }));
+    localStorage.setItem(THEME_STORAGE_KEY, JSON.stringify({ paletteId, customColor: customColor ?? null, customColors: customColors ?? null }));
   } catch {}
 }

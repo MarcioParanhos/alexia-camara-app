@@ -10,14 +10,14 @@ export function ThemeProvider() {
     try {
       const raw = localStorage.getItem(THEME_STORAGE_KEY);
       if (raw) {
-        const { paletteId, customColor } = JSON.parse(raw);
-        if (paletteId) applyPalette(paletteId, customColor);
+        const { paletteId, customColor, customColors } = JSON.parse(raw);
+        if (paletteId) applyPalette(paletteId, customColor, customColors);
       }
     } catch {}
     fetch("/api/me/theme")
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
-        if (data?.paletteId) applyPalette(data.paletteId, data.customColor);
+        if (data?.paletteId) applyPalette(data.paletteId, data.customColor, data.customColors);
       })
       .catch(() => {});
   }, []);
