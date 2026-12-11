@@ -120,14 +120,14 @@ export function GestaoAcessosPainel({
         <button
           onClick={() => setModo("convite")}
           className="flex items-center gap-1.5 text-xs px-3.5 py-2 rounded-md shrink-0"
-          style={{ background: modo === "convite" ? "#fff" : "transparent", color: modo === "convite" ? "#22291F" : "#8A8F7F" }}
+          style={{ background: modo === "convite" ? "#fff" : "transparent", color: modo === "convite" ? "var(--ink)" : "var(--ink-faint)" }}
         >
           <UserPlus size={13} /> Convidar por e-mail
         </button>
         <button
           onClick={() => setModo("link")}
           className="flex items-center gap-1.5 text-xs px-3.5 py-2 rounded-md shrink-0"
-          style={{ background: modo === "link" ? "#fff" : "transparent", color: modo === "link" ? "#22291F" : "#8A8F7F" }}
+          style={{ background: modo === "link" ? "#fff" : "transparent", color: modo === "link" ? "var(--ink)" : "var(--ink-faint)" }}
         >
           <Link2 size={13} /> Link de acesso
         </button>
@@ -176,7 +176,7 @@ export function GestaoAcessosPainel({
                 <button
                   onClick={copiarLink}
                   className="flex items-center gap-1 text-xs px-2.5 py-1.5 rounded-md shrink-0"
-                  style={{ background: copiado ? "#3F6B58" : "#DCE5DA", color: copiado ? "#fff" : "#2C4B3E" }}
+                  style={{ background: copiado ? "var(--primary-mid)" : "var(--primary-soft)", color: copiado ? "#fff" : "var(--primary-dark)" }}
                 >
                   {copiado ? <Check size={12} /> : <Copy size={12} />} {copiado ? "Copiado" : "Copiar"}
                 </button>
@@ -217,8 +217,8 @@ export function GestaoAcessosPainel({
                 <span
                   className="text-[11px] px-2.5 py-1 rounded-full shrink-0"
                   style={{
-                    background: f.status === "ATIVO" ? "#DCE5DA" : "#F1E2C2",
-                    color: f.status === "ATIVO" ? "#2C4B3E" : "#B9812F",
+                    background: f.status === "ATIVO" ? "var(--primary-soft)" : "var(--accent-soft-2)",
+                    color: f.status === "ATIVO" ? "var(--primary-dark)" : "var(--accent-mid)",
                   }}
                 >
                   {f.status === "ATIVO" ? "Ativo" : "Pendente"}
@@ -238,8 +238,8 @@ export function GestaoAcessosPainel({
                     onClick={() => copiarConvite(f.inviteToken!, f.id)}
                     className="flex items-center gap-1 text-xs px-2.5 py-1.5 rounded-md shrink-0"
                     style={{
-                      background: copiadoId === f.id ? "#3F6B58" : "#DCE5DA",
-                      color: copiadoId === f.id ? "#fff" : "#2C4B3E",
+                      background: copiadoId === f.id ? "var(--primary-mid)" : "var(--primary-soft)",
+                      color: copiadoId === f.id ? "#fff" : "var(--primary-dark)",
                     }}
                   >
                     {copiadoId === f.id ? <Check size={12} /> : <Copy size={12} />}{" "}

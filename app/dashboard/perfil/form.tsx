@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { User, ShieldCheck, Sparkles, Lock, Check } from "lucide-react";
+import { User, ShieldCheck, Sparkles, Lock, Check, Palette } from "lucide-react";
+import { SeletorPaleta } from "@/components/seletor-paleta";
 
 type Professional = {
   id: string;
@@ -19,6 +20,7 @@ const SECOES = [
   { key: "pessoal", label: "Dados pessoais", icon: User },
   { key: "profissional", label: "Dados profissionais", icon: ShieldCheck },
   { key: "marca", label: "Marca do relatório", icon: Sparkles },
+  { key: "aparencia", label: "Aparência", icon: Palette },
   { key: "seguranca", label: "Segurança", icon: Lock },
 ] as const;
 
@@ -102,7 +104,7 @@ export function PerfilForm({ professional }: { professional: Professional }) {
         <div>
           <div
             className="rounded-xl p-6 mb-5 text-center"
-            style={{ background: `linear-gradient(155deg, #2C4B3E, ${brandColor})` }}
+            style={{ background: `linear-gradient(155deg, var(--primary-dark), ${brandColor})` }}
           >
             <p className="text-white text-[15px] font-display italic font-semibold">{nome}</p>
             <p className="text-white/65 text-[11px] mt-0.5">
@@ -117,8 +119,8 @@ export function PerfilForm({ professional }: { professional: Professional }) {
                 onClick={() => setSecao(s.key)}
                 className="w-full flex items-center gap-2.5 rounded-lg px-3.5 py-2.5 text-left text-sm"
                 style={{
-                  background: secao === s.key ? "#DCE5DA" : "transparent",
-                  color: secao === s.key ? "#2C4B3E" : "#5B6157",
+                  background: secao === s.key ? "var(--primary-soft)" : "transparent",
+                  color: secao === s.key ? "var(--primary-dark)" : "var(--ink-soft)",
                   fontWeight: secao === s.key ? 500 : 400,
                 }}
               >
@@ -180,7 +182,7 @@ export function PerfilForm({ professional }: { professional: Professional }) {
                   <button key={p.cor} onClick={() => setBrandColor(p.cor)} className="flex flex-col items-center gap-1.5" type="button">
                     <div
                       className="w-9 h-9 rounded-full flex items-center justify-center"
-                      style={{ background: p.cor, outline: `2px solid ${p.cor}`, outlineOffset: 2, border: brandColor === p.cor ? "2px solid #22291F" : "2px solid transparent" }}
+                      style={{ background: p.cor, outline: `2px solid ${p.cor}`, outlineOffset: 2, border: brandColor === p.cor ? "2px solid var(--ink)" : "2px solid transparent" }}
                     >
                       {brandColor === p.cor && <Check size={13} color="#fff" />}
                     </div>
@@ -190,12 +192,22 @@ export function PerfilForm({ professional }: { professional: Professional }) {
               </div>
 
               <p className="text-xs mb-2.5 text-inkSoft">Prévia</p>
-              <div className="rounded-lg p-5 flex flex-wrap items-center gap-4 justify-between" style={{ background: `linear-gradient(155deg, #2C4B3E, ${brandColor})` }}>
+              <div className="rounded-lg p-5 flex flex-wrap items-center gap-4 justify-between" style={{ background: `linear-gradient(155deg, var(--primary-dark), ${brandColor})` }}>
                 <div>
                   <p className="text-white text-base font-display italic font-semibold">{nome}</p>
                   <p className="text-white/60 text-[10px] uppercase tracking-wide mt-0.5">Relatório de evolução</p>
                 </div>
               </div>
+            </div>
+          )}
+
+          {secao === "aparencia" && (
+            <div>
+              <h3 className="text-xl mb-1.5 font-display font-semibold text-ink">Cores do sistema</h3>
+              <p className="text-sm mb-6 max-w-md text-inkSoft">
+                Escolha a paleta que combina com você. Ela vale para o sistema inteiro, só na sua conta.
+              </p>
+              <SeletorPaleta />
             </div>
           )}
 
@@ -223,12 +235,12 @@ export function PerfilForm({ professional }: { professional: Professional }) {
 
           {erro && <p className="text-sm text-attention mt-4">{erro}</p>}
 
-          <div className="flex items-center justify-end gap-3 mt-10 pt-6 border-t border-line">
+          {secao !== "aparencia" && (<div className="flex items-center justify-end gap-3 mt-10 pt-6 border-t border-line">
             {salvo && <span className="flex items-center gap-1.5 text-xs text-primary"><Check size={13} /> Alterações salvas</span>}
             <button onClick={salvar} disabled={salvando} className="rounded-lg px-5 py-2.5 text-sm font-medium text-white bg-primary disabled:opacity-60">
               {salvando ? "Salvando..." : "Salvar alterações"}
             </button>
-          </div>
+          </div>)}
         </div>
       </div>
     </div>

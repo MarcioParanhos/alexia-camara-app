@@ -50,7 +50,7 @@ export function SeletorRiscos({
               style={
                 ativo
                   ? { background: "#FBEAE5", borderColor: "#E8B4A8", color: "#B8452F" }
-                  : { background: "transparent", borderColor: "#E4E7DE", color: "#8A8F7F" }
+                  : { background: "transparent", borderColor: "var(--primary-soft-2)", color: "var(--ink-faint)" }
               }
             >
               {risco}

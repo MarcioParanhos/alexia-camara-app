@@ -33,15 +33,15 @@ export function AbasMes({ abas, chaveAtual }: { abas: AbaMes[]; chaveAtual: stri
               onClick={() => setAtiva(a.chave)}
               className="flex items-center gap-1.5 text-xs px-3.5 py-1.5 rounded-full shrink-0 whitespace-nowrap transition-colors box-shadow-card"
               style={{
-                background: selecionada ? "#3F6B58" : "#fff",
-                color: selecionada ? "#fff" : "#5B6157",
-                border: `1px solid ${selecionada ? "#3F6B58" : "#DDD5C4"}`,
+                background: selecionada ? "var(--primary-mid)" : "#fff",
+                color: selecionada ? "#fff" : "var(--ink-soft)",
+                border: `1px solid ${selecionada ? "var(--primary-mid)" : "var(--line)"}`,
               }}
             >
               {eAtual && (
                 <span
                   className="w-1.5 h-1.5 rounded-full"
-                  style={{ background: selecionada ? "#fff" : "#8EA66B" }}
+                  style={{ background: selecionada ? "#fff" : "var(--primary)" }}
                 />
               )}
               {a.rotulo}
@@ -49,7 +49,7 @@ export function AbasMes({ abas, chaveAtual }: { abas: AbaMes[]; chaveAtual: stri
                 className="text-[10px] px-1.5 rounded-full"
                 style={{
                   background: selecionada ? "rgba(255,255,255,0.2)" : "#F1EEE4",
-                  color: selecionada ? "#fff" : "#8A8F7F",
+                  color: selecionada ? "#fff" : "var(--ink-faint)",
                 }}
               >
                 {a.total}

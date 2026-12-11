@@ -69,7 +69,7 @@ export function AcoesUsuario({ id, nome }: { id: string; nome: string }) {
                   onClick={gerarLinkReset}
                   className="w-full text-left px-3.5 py-2.5 text-sm text-ink hover:bg-surface flex items-center gap-2.5"
                 >
-                  <KeyRound size={14} color="#5B6157" /> Gerar link de redefinição
+                  <KeyRound size={14} color="var(--ink-soft)" /> Gerar link de redefinição
                 </button>
               </li>
             </ul>
@@ -97,8 +97,8 @@ export function AcoesUsuario({ id, nome }: { id: string; nome: string }) {
               <X size={16} />
             </button>
 
-            <span className="w-11 h-11 rounded-full flex items-center justify-center mb-4" style={{ background: "#DCE5DA" }}>
-              <KeyRound size={19} color="#2C4B3E" strokeWidth={2.25} />
+            <span className="w-11 h-11 rounded-full flex items-center justify-center mb-4" style={{ background: "var(--primary-soft)" }}>
+              <KeyRound size={19} color="var(--primary-dark)" strokeWidth={2.25} />
             </span>
 
             <h3 className="text-lg font-display font-semibold text-ink mb-1.5">Redefinir senha</h3>
@@ -123,7 +123,7 @@ export function AcoesUsuario({ id, nome }: { id: string; nome: string }) {
                   <button
                     onClick={copiar}
                     className="flex-1 flex items-center justify-center gap-1.5 text-sm px-4 py-2.5 rounded-lg font-medium"
-                    style={{ background: copiado ? "#3F6B58" : "#DCE5DA", color: copiado ? "#fff" : "#2C4B3E" }}
+                    style={{ background: copiado ? "var(--primary-mid)" : "var(--primary-soft)", color: copiado ? "#fff" : "var(--primary-dark)" }}
                   >
                     {copiado ? <Check size={14} /> : <Copy size={14} />} {copiado ? "Copiado" : "Copiar link"}
                   </button>

@@ -51,8 +51,8 @@ export function ArquivarPaciente({ id, nome }: { id: string; nome: string }) {
               <X size={16} />
             </button>
 
-            <span className="w-11 h-11 rounded-full flex items-center justify-center mb-4" style={{ background: "#F6E7C6" }}>
-              <Archive size={19} color="#9A6A1E" strokeWidth={2.25} />
+            <span className="w-11 h-11 rounded-full flex items-center justify-center mb-4" style={{ background: "var(--accent-soft-3)" }}>
+              <Archive size={19} color="var(--accent-dark)" strokeWidth={2.25} />
             </span>
 
             <h3 className="text-lg font-display font-semibold text-ink mb-1.5">Arquivar paciente?</h3>
@@ -72,7 +72,7 @@ export function ArquivarPaciente({ id, nome }: { id: string; nome: string }) {
                 onClick={arquivar}
                 disabled={arquivando}
                 className="flex-1 flex items-center justify-center gap-1.5 text-sm font-medium px-4 py-2.5 rounded-lg text-white transition-colors disabled:opacity-70"
-                style={{ background: "#9A6A1E" }}
+                style={{ background: "var(--accent-dark)" }}
               >
                 <Archive size={14} /> {arquivando ? "Arquivando..." : "Arquivar"}
               </button>

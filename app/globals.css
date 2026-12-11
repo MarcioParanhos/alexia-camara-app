@@ -4,9 +4,21 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --bg: #FAF8F3; --surface: #F1ECE1; --surface-alt: #EBE6D9;
+  --ink: #22291F; --ink-soft: #5B6157; --ink-faint: #8A8F7F;
+  --primary: #8EA66B; --primary-mid: #3F6B58; --primary-dark: #2C4B3E;
+  --primary-soft: #DCE5DA; --primary-soft-2: #E4E7DE;
+  --accent: #FFF9D6; --accent-mid: #B9812F; --accent-dark: #9A6A1E;
+  --accent-light: #D9A441; --accent-soft: #8EA66B;
+  --accent-soft-2: #F1E2C2; --accent-soft-3: #F6E7C6;
+  --line: #DDD5C4;
+}
+
 body {
-  background-color: #faf8f3;
-  color: #22291f;
+  background-color: var(--bg);
+  color: var(--ink);
+  transition: background-color .25s ease, color .25s ease;
 }
 
 * {

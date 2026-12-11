@@ -85,9 +85,9 @@ export default async function AdminPage() {
           >
             <span
               className="w-8 h-8 rounded-full flex items-center justify-center mb-3.5"
-              style={{ background: "#DCE5DA" }}
+              style={{ background: "var(--primary-soft)" }}
             >
-              <s.icon size={14} color="#2C4B3E" strokeWidth={2.25} />
+              <s.icon size={14} color="var(--primary-dark)" strokeWidth={2.25} />
             </span>
             <p className="text-xl sm:text-2xl font-mono tabular-nums text-ink">
               {s.valor}
@@ -152,7 +152,7 @@ export default async function AdminPage() {
                   </div>
                   <span
                     className="text-[11px] px-2.5 py-1 rounded-full shrink-0"
-                    style={{ background: "#F1E2C2", color: "#B9812F" }}
+                    style={{ background: "var(--accent-soft-2)", color: "var(--accent-mid)" }}
                   >
                     Pendente
                   </span>
@@ -200,7 +200,7 @@ export default async function AdminPage() {
                   <span className="inline-flex items-center gap-1.5 text-xs">
                     <span
                       className="w-1.5 h-1.5 rounded-full"
-                      style={{ background: u.active ? "#3F6B58" : "#C7CBC0" }}
+                      style={{ background: u.active ? "var(--primary-mid)" : "var(--line)" }}
                     />
                     {u.active ? "Ativo" : "Inativo"}
                   </span>
@@ -225,7 +225,7 @@ export default async function AdminPage() {
                   <span className="inline-flex items-center gap-1.5 text-[11px] text-inkFaint">
                     <span
                       className="w-1.5 h-1.5 rounded-full"
-                      style={{ background: u.active ? "#3F6B58" : "#C7CBC0" }}
+                      style={{ background: u.active ? "var(--primary-mid)" : "var(--line)" }}
                     />
                     {u.active ? "Ativo" : "Inativo"}
                   </span>

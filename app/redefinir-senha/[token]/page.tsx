@@ -95,8 +95,8 @@ export default function RedefinirSenhaPage() {
           </div>
         ) : (
           <>
-            <span className="w-11 h-11 rounded-full flex items-center justify-center mb-4" style={{ background: "#DCE5DA" }}>
-              <KeyRound size={19} color="#2C4B3E" strokeWidth={2.25} />
+            <span className="w-11 h-11 rounded-full flex items-center justify-center mb-4" style={{ background: "var(--primary-soft)" }}>
+              <KeyRound size={19} color="var(--primary-dark)" strokeWidth={2.25} />
             </span>
             <p className="text-xs uppercase tracking-[0.18em] mb-1 text-inkFaint">Redefinir senha</p>
             <h2 className="text-xl font-display font-semibold text-ink mb-6">Olá, {nome.split(" ")[0]}</h2>

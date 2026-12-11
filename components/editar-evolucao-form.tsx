@@ -30,7 +30,7 @@ type Props = {
 
 function FaceDor({ nivel }: { nivel: number }) {
   const Icone = nivel <= 3 ? Smile : nivel <= 6 ? Meh : Frown;
-  const cor = nivel <= 3 ? "#3F6B58" : nivel <= 6 ? "#B9812F" : "#A94A3D";
+  const cor = nivel <= 3 ? "var(--primary-mid)" : nivel <= 6 ? "var(--accent-mid)" : "#A94A3D";
   return <Icone size={22} color={cor} />;
 }
 
@@ -142,9 +142,9 @@ export function EditarEvolucaoForm({ paciente, evolucao }: Props) {
                     onClick={() => setFaseId(f.id)}
                     className="flex items-center gap-2 text-xs px-3 py-2 rounded-full"
                     style={{
-                      background: faseId === f.id ? f.color : "#F1ECE1",
-                      color: faseId === f.id ? "#fff" : "#5B6157",
-                      border: `1px solid ${faseId === f.id ? f.color : "#DDD5C4"}`,
+                      background: faseId === f.id ? f.color : "var(--surface)",
+                      color: faseId === f.id ? "#fff" : "var(--ink-soft)",
+                      border: `1px solid ${faseId === f.id ? f.color : "var(--line)"}`,
                     }}
                   >
                     <span className="w-2 h-2 rounded-full" style={{ background: faseId === f.id ? "#fff" : f.color }} />
@@ -193,7 +193,7 @@ export function EditarEvolucaoForm({ paciente, evolucao }: Props) {
                 value={dor}
                 onChange={(e) => setDor(Number(e.target.value))}
                 className="w-full"
-                style={{ accentColor: "#22291F" }}
+                style={{ accentColor: "var(--ink)" }}
               />
             </div>
             <div>
@@ -239,8 +239,8 @@ export function EditarEvolucaoForm({ paciente, evolucao }: Props) {
             onClick={() => setDestaque(!destaque)}
             className="w-full flex items-center justify-between rounded-lg p-4"
             style={{
-              background: destaque ? "#F1E2C2" : "#F1ECE1",
-              border: `1px solid ${destaque ? "#B9812F" : "#DDD5C4"}`,
+              background: destaque ? "var(--accent-soft-2)" : "var(--surface)",
+              border: `1px solid ${destaque ? "var(--accent-mid)" : "var(--line)"}`,
             }}
           >
             <div className="flex items-center gap-2.5 text-left">
@@ -252,7 +252,7 @@ export function EditarEvolucaoForm({ paciente, evolucao }: Props) {
             </div>
             <div
               className="w-10 h-6 rounded-full flex items-center px-1 shrink-0"
-              style={{ background: destaque ? "#B9812F" : "#DDD5C4", justifyContent: destaque ? "flex-end" : "flex-start" }}
+              style={{ background: destaque ? "var(--accent-mid)" : "var(--line)", justifyContent: destaque ? "flex-end" : "flex-start" }}
             >
               <div className="w-4 h-4 rounded-full bg-white" />
             </div>
@@ -303,7 +303,7 @@ export function EditarEvolucaoForm({ paciente, evolucao }: Props) {
                 <span className="text-[10px] text-inkFaint">/10</span>
               </div>
             </div>
-            <p className="text-sm leading-relaxed mb-2 whitespace-pre-line" style={{ color: nota ? "#5B6157" : "#8A8F7F" }}>
+            <p className="text-sm leading-relaxed mb-2 whitespace-pre-line" style={{ color: nota ? "var(--ink-soft)" : "var(--ink-faint)" }}>
               {nota || "Suas observações aparecerão aqui conforme você digita."}
             </p>
             <p className="text-xs font-mono text-inkFaint">Amplitude: {amplitude}°</p>

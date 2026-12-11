@@ -16,7 +16,7 @@ export function CopiarLink({ url }: { url: string }) {
     <button
       onClick={copiar}
       className="flex items-center gap-1 text-xs px-2.5 py-1.5 rounded-md shrink-0"
-      style={{ background: copiado ? "#3F6B58" : "#DCE5DA", color: copiado ? "#fff" : "#2C4B3E" }}
+      style={{ background: copiado ? "var(--primary-mid)" : "var(--primary-soft)", color: copiado ? "#fff" : "var(--primary-dark)" }}
     >
       {copiado ? <Check size={12} /> : <Copy size={12} />} {copiado ? "Copiado" : "Copiar"}
     </button>

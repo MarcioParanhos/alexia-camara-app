@@ -102,7 +102,7 @@ export default async function PortalPacientePage({ params }: { params: { id: str
         <span
           aria-hidden
           className="hidden sm:block absolute top-[27px] left-[16.6%] right-[16.6%] h-px"
-          style={{ background: "#E4E7DE" }}
+          style={{ background: "var(--primary-soft-2)" }}
         />
         {[
           { label: "Sessões neste mês", valor: String(sessoesNoMes), icon: Calendar },
@@ -135,8 +135,8 @@ export default async function PortalPacientePage({ params }: { params: { id: str
                 className="snap-start shrink-0 w-[250px] sm:w-auto rounded-xl p-4 border"
                 style={{ background: "#FBF3E1", borderColor: "#EEDBA6" }}
               >
-                <div className="flex items-center gap-1.5 mb-2 text-[11px] font-mono" style={{ color: "#9A6A1E" }}>
-                  <Star size={11} fill="#D9A441" color="#D9A441" /> {formatarDataCurta(m.sessionDate)}
+                <div className="flex items-center gap-1.5 mb-2 text-[11px] font-mono" style={{ color: "var(--accent-dark)" }}>
+                  <Star size={11} fill="var(--accent-light)" color="var(--accent-light)" /> {formatarDataCurta(m.sessionDate)}
                 </div>
                 <p className="text-sm leading-relaxed text-inkSoft line-clamp-4">{m.note}</p>
               </div>
@@ -162,17 +162,17 @@ export default async function PortalPacientePage({ params }: { params: { id: str
                   {ev.highlighted ? (
                     <span
                       className="w-6 h-6 rounded-full flex items-center justify-center shrink-0"
-                      style={{ background: "#F6E7C6" }}
+                      style={{ background: "var(--accent-soft-3)" }}
                     >
-                      <Star size={11} fill="#D9A441" color="#D9A441" />
+                      <Star size={11} fill="var(--accent-light)" color="var(--accent-light)" />
                     </span>
                   ) : (
                     <span
                       className="w-2.5 h-2.5 rounded-full shrink-0 my-[6px]"
-                      style={{ background: i === 0 ? brandColor : "#D8DED3" }}
+                      style={{ background: i === 0 ? brandColor : "var(--primary-soft)" }}
                     />
                   )}
-                  {!ultimo && <span className="w-px flex-1 my-1" style={{ background: "#E4E7DE" }} />}
+                  {!ultimo && <span className="w-px flex-1 my-1" style={{ background: "var(--primary-soft-2)" }} />}
                 </div>
 
                 <div className={`flex-1 min-w-0 ${ultimo ? "pb-0" : "pb-5"}`}>

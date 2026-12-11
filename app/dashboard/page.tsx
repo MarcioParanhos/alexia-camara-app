@@ -126,24 +126,24 @@ export default async function PainelPage() {
             <div
               key={i}
               className="relative rounded-xl p-4 sm:p-5 bg-white border overflow-hidden transition-colors box-shadow-card"
-              style={{ borderColor: alerta ? "#E9C77E" : "#E4E7DE" }}
+              style={{ borderColor: alerta ? "#E9C77E" : "var(--primary-soft-2)" }}
             >
               {alerta && (
                 <span
                   aria-hidden
                   className="absolute top-0 left-0 right-0 h-[3px]"
-                  style={{ background: "#D9A441" }}
+                  style={{ background: "var(--accent-light)" }}
                 />
               )}
 
               <div className="flex items-center justify-between mb-3.5">
                 <span
                   className="w-8 h-8 rounded-full flex items-center justify-center"
-                  style={{ background: alerta ? "#F6E7C6" : "#DCE5DA" }}
+                  style={{ background: alerta ? "var(--accent-soft-3)" : "var(--primary-soft)" }}
                 >
                   <s.icon
                     size={14}
-                    color={alerta ? "#9A6A1E" : "#2C4B3E"}
+                    color={alerta ? "var(--accent-dark)" : "var(--primary-dark)"}
                     strokeWidth={2.25}
                   />
                 </span>
@@ -151,11 +151,11 @@ export default async function PainelPage() {
                   <span className="relative flex h-2 w-2">
                     <span
                       className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75"
-                      style={{ background: "#D9A441" }}
+                      style={{ background: "var(--accent-light)" }}
                     />
                     <span
                       className="relative inline-flex rounded-full h-2 w-2"
-                      style={{ background: "#D9A441" }}
+                      style={{ background: "var(--accent-light)" }}
                     />
                   </span>
                 )}

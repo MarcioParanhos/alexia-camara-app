@@ -13,9 +13,9 @@ type ToastContextType = {
 const ToastContext = createContext<ToastContextType | null>(null);
 
 const ESTILOS: Record<ToastTipo, { bg: string; border: string; color: string; selo: string; Icon: typeof CheckCircle2 }> = {
-  sucesso: { bg: "#FFFFFF", border: "#B9D4C4", color: "#2C4B3E", selo: "#DCE5DA", Icon: CheckCircle2 },
+  sucesso: { bg: "#FFFFFF", border: "var(--primary-soft)", color: "var(--primary-dark)", selo: "var(--primary-soft)", Icon: CheckCircle2 },
   erro: { bg: "#FFFFFF", border: "#E8B4A8", color: "#B8452F", selo: "#FBEAE5", Icon: XCircle },
-  aviso: { bg: "#FFFFFF", border: "#EEDBA6", color: "#9A6A1E", selo: "#F6E7C6", Icon: AlertTriangle },
+  aviso: { bg: "#FFFFFF", border: "#EEDBA6", color: "var(--accent-dark)", selo: "var(--accent-soft-3)", Icon: AlertTriangle },
 };
 
 export function ToastProvider({ children }: { children: ReactNode }) {

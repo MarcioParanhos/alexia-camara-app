@@ -1,0 +1,180 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { Check, Palette } from "lucide-react";
+import { PALETTES, applyPalette, varsFor, THEME_STORAGE_KEY } from "@/lib/palettes";
+
+function MiniPrevia({ vars }: { vars: Record<string, string> }) {
+  return (
+    <div className="rounded-lg p-3" style={{ background: vars["--bg"], border: `1px solid ${vars["--line"]}` }}>
+      <div className="flex items-center gap-2 mb-2.5">
+        <span className="w-5 h-5 rounded-full shrink-0" style={{ background: vars["--primary-soft"] }} />
+        <span className="h-2 rounded-full flex-1" style={{ background: vars["--ink"], opacity: 0.75 }} />
+      </div>
+      <div className="rounded-md bg-white p-2.5 mb-2.5" style={{ border: `1px solid ${vars["--line"]}` }}>
+        <span className="block h-1.5 rounded-full w-3/4 mb-1.5" style={{ background: vars["--ink-soft"], opacity: 0.6 }} />
+        <span className="block h-1.5 rounded-full w-1/2" style={{ background: vars["--ink-faint"], opacity: 0.6 }} />
+      </div>
+      <div className="flex items-center gap-2">
+        <span className="text-[10px] font-semibold text-white rounded-md px-2.5 py-1" style={{ background: vars["--primary-mid"] }}>
+          Botão
+        </span>
+        <span className="text-[10px] font-semibold rounded-full px-2 py-0.5" style={{ background: vars["--accent-soft-2"], color: vars["--accent-dark"] }}>
+          Destaque
+        </span>
+      </div>
+    </div>
+  );
+}
+
+export function SeletorPaleta() {
+  const [aplicada, setAplicada] = useState("verde");
+  const [corAplicada, setCorAplicada] = useState<string | null>(null);
+  const [escolhida, setEscolhida] = useState("verde");
+  const [cor, setCor] = useState("#7C5CBF");
+  const [salvando, setSalvando] = useState(false);
+  const [salvo, setSalvo] = useState(false);
+  const [erro, setErro] = useState<string | null>(null);
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(THEME_STORAGE_KEY);
+      if (raw) {
+        const { paletteId, customColor } = JSON.parse(raw);
+        if (paletteId) {
+          setAplicada(paletteId); setEscolhida(paletteId);
+          if (customColor) { setCorAplicada(customColor); setCor(customColor); }
+        }
+      }
+    } catch {}
+    fetch("/api/me/theme")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data?.paletteId) {
+          setAplicada(data.paletteId); setEscolhida(data.paletteId);
+          setCorAplicada(data.customColor ?? null);
+          if (data.customColor) setCor(data.customColor);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const mudou = escolhida !== aplicada || (escolhida === "personalizada" && cor !== corAplicada);
+
+  async function aplicar() {
+    setSalvando(true); setErro(null);
+    try {
+      const resp = await fetch("/api/me/theme", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ paletteId: escolhida, customColor: escolhida === "personalizada" ? cor : null }),
+      });
+      if (!resp.ok) throw new Error("Não foi possível salvar a paleta.");
+      applyPalette(escolhida, escolhida === "personalizada" ? cor : null);
+      setAplicada(escolhida);
+      setCorAplicada(escolhida === "personalizada" ? cor : null);
+      setSalvo(true);
+      setTimeout(() => setSalvo(false), 1800);
+    } catch (err) {
+      setErro(err instanceof Error ? err.message : "Erro inesperado.");
+    } finally {
+      setSalvando(false);
+    }
+  }
+
+  const varsEscolhida = varsFor(escolhida, cor);
+
+  return (
+    <div>
+      <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 mb-5">
+        {PALETTES.map((p) => {
+          const ativa = escolhida === p.id;
+          return (
+            <button
+              key={p.id}
+              type="button"
+              onClick={() => setEscolhida(p.id)}
+              className="text-left rounded-xl p-2.5 bg-white transition-shadow"
+              style={{
+                border: `2px solid ${ativa ? p.vars["--primary-mid"] : "var(--line)"}`,
+                boxShadow: ativa ? `0 0 0 3px ${p.vars["--primary-soft"]}` : "none",
+              }}
+              aria-pressed={ativa}
+            >
+              <MiniPrevia vars={p.vars} />
+              <span className="flex items-center gap-1.5 mt-2.5 px-0.5">
+                <span className="flex -space-x-1">
+                  {[p.vars["--primary"], p.vars["--primary-mid"], p.vars["--accent-light"]].map((c) => (
+                    <span key={c} className="w-3.5 h-3.5 rounded-full border border-white" style={{ background: c }} />
+                  ))}
+                </span>
+                <span className="text-[13px] font-semibold text-ink whitespace-nowrap">{p.nome}</span>
+                {aplicada === p.id && <Check size={13} className="text-primary shrink-0" />}
+              </span>
+              <span className="block text-[11px] text-inkFaint px-0.5 mt-0.5 whitespace-nowrap overflow-hidden text-ellipsis">{p.descricao}</span>
+            </button>
+          );
+        })}
+
+        {/* cor personalizada */}
+        <button
+          type="button"
+          onClick={() => setEscolhida("personalizada")}
+          className="text-left rounded-xl p-2.5 bg-white transition-shadow"
+          style={{
+            border: `2px solid ${escolhida === "personalizada" ? varsEscolhida["--primary-mid"] : "var(--line)"}`,
+            boxShadow: escolhida === "personalizada" ? `0 0 0 3px ${varsEscolhida["--primary-soft"]}` : "none",
+          }}
+          aria-pressed={escolhida === "personalizada"}
+        >
+          <MiniPrevia vars={varsFor("personalizada", cor)} />
+          <span className="flex items-center gap-1.5 mt-2.5 px-0.5">
+            <Palette size={14} className="text-inkSoft shrink-0" />
+            <span className="text-[13px] font-semibold text-ink whitespace-nowrap">Personalizada</span>
+            {aplicada === "personalizada" && <Check size={13} className="text-primary shrink-0" />}
+          </span>
+          <span className="block text-[11px] text-inkFaint px-0.5 mt-0.5 whitespace-nowrap">Sua cor principal</span>
+        </button>
+      </div>
+
+      {escolhida === "personalizada" && (
+        <div className="flex items-center gap-3 mb-5 rounded-xl border border-line bg-white p-3.5">
+          <input
+            type="color"
+            value={cor}
+            onChange={(e) => setCor(e.target.value)}
+            className="w-11 h-11 rounded-lg cursor-pointer shrink-0"
+            style={{ border: "1px solid var(--line)", padding: 2, background: "#fff" }}
+            aria-label="Escolher cor principal"
+          />
+          <div className="min-w-0">
+            <p className="text-sm font-semibold text-ink whitespace-nowrap">Cor principal</p>
+            <p className="text-xs text-inkFaint whitespace-nowrap">O resto da paleta é gerado dela</p>
+          </div>
+          <span className="ml-auto text-xs font-mono text-inkSoft uppercase">{cor}</span>
+        </div>
+      )}
+
+      {erro && <p className="text-sm text-attention mb-3">{erro}</p>}
+
+      <div className="flex items-center justify-end gap-3">
+        {salvo && (
+          <span className="flex items-center gap-1.5 text-xs text-primary">
+            <Check size={13} /> Paleta aplicada
+          </span>
+        )}
+        <button
+          type="button"
+          onClick={aplicar}
+          disabled={salvando || !mudou}
+          className="rounded-lg px-5 py-2.5 text-sm font-medium text-white bg-primary disabled:opacity-50 whitespace-nowrap"
+        >
+          {salvando ? "Aplicando..." : mudou ? "Aplicar paleta" : "Paleta atual"}
+        </button>
+      </div>
+      <p className="text-xs text-inkFaint mt-3">
+        A escolha fica salva na sua conta e vale em todos os aparelhos. Relatórios e portal da família mantêm a cor da sua marca.
+      </p>
+    </div>
+  );
+}

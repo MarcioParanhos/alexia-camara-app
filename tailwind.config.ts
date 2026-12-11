@@ -6,27 +6,27 @@ export default {
   theme: {
     extend: {
       colors: {
-        bg: "#FAF8F3",
-        surface: "#F1ECE1",
-        surfaceAlt: "#8EA66B",
-        ink: "#22291F",
-        inkSoft: "#5B6157",
-        inkFaint: "#8A8F7F",
+        bg: "var(--bg)",
+        surface: "var(--surface)",
+        surfaceAlt: "var(--primary)",
+        ink: "var(--ink)",
+        inkSoft: "var(--ink-soft)",
+        inkFaint: "var(--ink-faint)",
         primary: {
-          DEFAULT: "#8EA66B",
-          dark: "#2C4B3E",
-          soft: "#DCE5DA",
+          DEFAULT: "var(--primary)",
+          dark: "var(--primary-dark)",
+          soft: "var(--primary-soft)",
         },
         
         accent: {
-          DEFAULT: "#FFF9D6",
-          soft: "#8EA66B",
+          DEFAULT: "var(--accent)",
+          soft: "var(--accent-soft)",
         },
         attention: {
           DEFAULT: "#A94A3D",
           soft: "#F3DAD5",
         },
-        line: "#DDD5C4",
+        line: "var(--line)",
       },
       fontFamily: {
         display: ['"Nunito"', "sans-serif"],

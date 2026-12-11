@@ -29,6 +29,8 @@ model User {
   passwordHash String
   role         Role     @default(FAMILIAR)
   active       Boolean  @default(true)
+  themePalette String   @default("verde") // paleta de cores do sistema
+  themeColor   String?  // cor principal quando themePalette = personalizada
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 

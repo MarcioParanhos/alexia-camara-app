@@ -21,9 +21,9 @@ const FILTROS = [
 ] as const;
 
 function corStatus(adesao: number | null) {
-  if (adesao === null) return "#C7CBC0";
-  if (adesao >= 85) return "#3F6B58";
-  if (adesao >= 60) return "#B9812F";
+  if (adesao === null) return "var(--line)";
+  if (adesao >= 85) return "var(--primary-mid)";
+  if (adesao >= 60) return "var(--accent-mid)";
   return "#A94A3D";
 }
 
@@ -69,9 +69,9 @@ export function PainelPacientes({ pacientes }: { pacientes: PacienteResumo[] }) 
       onClick={() => setFiltro(f.key)}
       className="flex items-center justify-center gap-1.5 text-xs px-2 sm:px-3.5 py-1.5 rounded-full whitespace-nowrap transition-colors box-shadow-card"
       style={{
-        background: filtro === f.key ? "#8EA66B" : "#fff",
-        color: filtro === f.key ? "#fff" : "#5B6157",
-        border: `1px solid ${filtro === f.key ? "#8EA66B" : "#DDD5C4"}`,
+        background: filtro === f.key ? "var(--primary)" : "#fff",
+        color: filtro === f.key ? "#fff" : "var(--ink-soft)",
+        border: `1px solid ${filtro === f.key ? "var(--primary)" : "var(--line)"}`,
       }}
     >
       <span className="truncate">
@@ -82,7 +82,7 @@ export function PainelPacientes({ pacientes }: { pacientes: PacienteResumo[] }) 
         className="text-[10px] px-1.5 rounded-full shrink-0"
         style={{
           background: filtro === f.key ? "rgba(255,255,255,0.2)" : "#F1EEE4",
-          color: filtro === f.key ? "#fff" : "#8A8F7F",
+          color: filtro === f.key ? "#fff" : "var(--ink-faint)",
         }}
       >
         {contagens[f.key]}
@@ -108,7 +108,7 @@ export function PainelPacientes({ pacientes }: { pacientes: PacienteResumo[] }) 
                 key={p.id}
                 href={`/dashboard/pacientes/${p.id}`}
                 className="group relative text-left rounded-xl p-5 transition-all hover:-translate-y-0.5 bg-white border block box-shadow-card w-full min-w-0 overflow-hidden"
-                style={{ borderColor: "#E4E7DE" }}
+                style={{ borderColor: "var(--primary-soft-2)" }}
               >
                 <div className="flex items-start flex-wrap gap-y-2 gap-x-3.5 mb-4">
                   {/* anel de progresso ao redor do avatar — a trilha, em miniatura */}
@@ -117,8 +117,8 @@ export function PainelPacientes({ pacientes }: { pacientes: PacienteResumo[] }) 
                     style={{
                       background:
                         p.adesao === null
-                          ? "#E4E7DE"
-                          : `conic-gradient(${cor} ${progresso * 3.6}deg, #E9E6DA ${progresso * 3.6}deg)`,
+                          ? "var(--primary-soft-2)"
+                          : `conic-gradient(${cor} ${progresso * 3.6}deg, var(--surface-alt) ${progresso * 3.6}deg)`,
                     }}
                   >
                     <div className="rounded-full bg-white p-[2px]">

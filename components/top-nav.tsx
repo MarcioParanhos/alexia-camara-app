@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { signOut } from "next-auth/react";
-import { LogOut, ChevronDown, UserCog, Sprout, Menu, X, DoorOpen } from "lucide-react";
+import { LogOut, ChevronDown, UserCog, Sprout, Menu, X, DoorOpen, Palette } from "lucide-react";
+import { SeletorPaleta } from "@/components/seletor-paleta";
 import { useState, useRef, useEffect, useLayoutEffect, useCallback } from "react";
 
 export function TopNav({
@@ -27,6 +28,7 @@ export function TopNav({
   const [open, setOpen] = useState(false);
   const [menuMobileOpen, setMenuMobileOpen] = useState(false);
   const [confirmSairAberto, setConfirmSairAberto] = useState(false);
+  const [paletaAberta, setPaletaAberta] = useState(false);
   const [saindo, setSaindo] = useState(false);
   const [rolado, setRolado] = useState(false);
   const menuRef = useRef<HTMLDivElement | null>(null);
@@ -115,7 +117,7 @@ export function TopNav({
     <div
       className="sticky top-0 z-40 border-b bg-white transition-shadow duration-200"
       style={{
-        borderColor: "#E4E7DE",
+        borderColor: "var(--primary-soft-2)",
         boxShadow: rolado ? "0 4px 12px -6px rgba(34, 41, 31, 0.12)" : "none",
       }}
     >
@@ -126,9 +128,9 @@ export function TopNav({
         >
           <span
             className="w-7 h-7 rounded-full flex items-center justify-center shrink-0 transition-transform duration-300 group-hover:rotate-[12deg]"
-            style={{ background: "#DCE5DA" }}
+            style={{ background: "var(--primary-soft)" }}
           >
-            <Sprout size={14} color="#2C4B3E" strokeWidth={2.25} />
+            <Sprout size={14} color="var(--primary-dark)" strokeWidth={2.25} />
           </span>
           <span className="font-display italic font-semibold text-primary-dark text-lg">
             Alexia Câmara
@@ -137,12 +139,12 @@ export function TopNav({
 
         {/* trilha de navegação — só desktop */}
         <div ref={trailRef} className="hidden md:flex relative items-center gap-1">
-          <span aria-hidden className="absolute left-0 right-0 bottom-0 h-px" style={{ background: "#E4E7DE" }} />
+          <span aria-hidden className="absolute left-0 right-0 bottom-0 h-px" style={{ background: "var(--primary-soft-2)" }} />
           {marker && (
             <span
               aria-hidden
               className="absolute bottom-0 h-[2px] rounded-full transition-all duration-300 ease-out"
-              style={{ left: marker.left, width: marker.width, background: "#8EA66B" }}
+              style={{ left: marker.left, width: marker.width, background: "var(--primary)" }}
             />
           )}
           {filteredLinks.map((l, i) => {
@@ -155,7 +157,7 @@ export function TopNav({
                   itemRefs.current[i] = el;
                 }}
                 className="relative text-xs px-3 py-2.5 shrink-0 whitespace-nowrap transition-colors"
-                style={{ color: ativo ? "#22291F" : "#8A8F7F" }}
+                style={{ color: ativo ? "var(--ink)" : "var(--ink-faint)" }}
               >
                 {l.label}
               </Link>
@@ -175,14 +177,14 @@ export function TopNav({
             >
               <span
                 className="w-7 h-7 rounded-full flex items-center justify-center text-[11px] font-semibold shrink-0"
-                style={{ background: "#8EA66B", color: "#fff" }}
+                style={{ background: "var(--primary)", color: "#fff" }}
               >
                 {iniciais || "?"}
               </span>
               <span className="text-xs text-inkFaint max-w-[120px] truncate">{userName}</span>
               <ChevronDown
                 size={13}
-                color="#8A8F7F"
+                color="var(--ink-faint)"
                 className="transition-transform duration-200"
                 style={{ transform: open ? "rotate(180deg)" : "rotate(0deg)" }}
               />
@@ -196,7 +198,15 @@ export function TopNav({
                       onClick={() => (window.location.href = "/dashboard/perfil")}
                       className="w-full text-left px-3.5 py-2.5 text-sm text-ink hover:bg-surface flex items-center gap-2.5"
                     >
-                      <UserCog size={14} color="#5B6157" /> Meu perfil
+                      <UserCog size={14} color="var(--ink-soft)" /> Meu perfil
+                    </button>
+                  </li>
+                  <li>
+                    <button
+                      onClick={() => { setOpen(false); setPaletaAberta(true); }}
+                      className="w-full text-left px-3.5 py-2.5 text-sm text-ink hover:bg-surface flex items-center gap-2.5 whitespace-nowrap"
+                    >
+                      <Palette size={14} color="var(--ink-soft)" /> Cores do sistema
                     </button>
                   </li>
                   <li className="border-t border-line">
@@ -222,7 +232,7 @@ export function TopNav({
             aria-haspopup="menu"
             title="Abrir menu"
           >
-            {menuMobileOpen ? <X size={17} color="#22291F" /> : <Menu size={17} color="#22291F" />}
+            {menuMobileOpen ? <X size={17} color="var(--ink)" /> : <Menu size={17} color="var(--ink)" />}
           </button>
         </div>
       </div>
@@ -238,7 +248,7 @@ export function TopNav({
             <div className="flex items-center gap-2.5 px-1 py-2.5 mb-1">
               <span
                 className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-semibold shrink-0"
-                style={{ background: "#8EA66B", color: "#fff" }}
+                style={{ background: "var(--primary)", color: "#fff" }}
               >
                 {iniciais || "?"}
               </span>
@@ -253,9 +263,9 @@ export function TopNav({
                     <Link
                       href={l.href}
                       className="flex items-center gap-2.5 px-2.5 py-2.5 text-sm rounded-md"
-                      style={{ color: ativo ? "#8EA66B" : "#8EA66B" }}
+                      style={{ color: ativo ? "var(--primary)" : "var(--primary)" }}
                     >
-                      <span className="w-1 h-1 rounded-full shrink-0" style={{ background: ativo ? "#8EA66B" : "transparent" }} />
+                      <span className="w-1 h-1 rounded-full shrink-0" style={{ background: ativo ? "var(--primary)" : "transparent" }} />
                       {l.label}
                     </Link>
                   </li>
@@ -269,7 +279,15 @@ export function TopNav({
                   onClick={() => (window.location.href = "/dashboard/perfil")}
                   className="w-full text-left px-2.5 py-2.5 text-sm text-ink hover:bg-surface rounded-md flex items-center gap-2.5"
                 >
-                  <UserCog size={14} color="#5B6157" /> Meu perfil
+                  <UserCog size={14} color="var(--ink-soft)" /> Meu perfil
+                </button>
+              </li>
+              <li>
+                <button
+                  onClick={() => { setMenuMobileOpen(false); setPaletaAberta(true); }}
+                  className="w-full text-left px-2.5 py-2.5 text-sm text-ink hover:bg-surface rounded-md flex items-center gap-2.5 whitespace-nowrap"
+                >
+                  <Palette size={14} color="var(--ink-soft)" /> Cores do sistema
                 </button>
               </li>
               <li>
@@ -281,6 +299,22 @@ export function TopNav({
                 </button>
               </li>
             </ul>
+          </div>
+        </div>
+      )}
+
+
+      {/* modal de escolha da paleta de cores */}
+      {paletaAberta && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="titulo-paleta">
+          <div className="absolute inset-0" style={{ background: "rgba(34, 41, 31, 0.35)", backdropFilter: "blur(2px)" }} onClick={() => setPaletaAberta(false)} />
+          <div className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white border border-line shadow-xl p-5 sm:p-7">
+            <button onClick={() => setPaletaAberta(false)} className="absolute right-4 top-4 text-inkFaint hover:text-ink" aria-label="Fechar">
+              <X size={16} />
+            </button>
+            <h3 id="titulo-paleta" className="text-lg font-display font-semibold text-ink mb-1">Cores do sistema</h3>
+            <p className="text-sm text-inkFaint mb-5">Escolha a paleta que combina com você, só na sua conta.</p>
+            <SeletorPaleta />
           </div>
         </div>
       )}
@@ -302,9 +336,9 @@ export function TopNav({
           <div className="relative w-full max-w-sm rounded-2xl bg-white border border-line shadow-xl p-6 sm:p-7">
             <span
               className="w-11 h-11 rounded-full flex items-center justify-center mb-4"
-              style={{ background: "#F6E7C6" }}
+              style={{ background: "var(--accent-soft-3)" }}
             >
-              <DoorOpen size={19} color="#9A6A1E" strokeWidth={2.25} />
+              <DoorOpen size={19} color="var(--accent-dark)" strokeWidth={2.25} />
             </span>
 
             <h3 id="titulo-confirmar-saida" className="text-lg font-display font-semibold text-ink mb-1.5">
